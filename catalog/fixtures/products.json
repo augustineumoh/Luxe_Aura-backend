@@ -1,0 +1,67 @@
+[
+  {
+    "model": "catalog.product",
+    "pk": 1,
+    "fields": {
+      "name": "Oud Noir Parfum",
+      "category": "Perfume",
+      "description": "A bold blend of smoky oud and warm amber, crafted for evening sophistication.",
+      "price": "14000.00",
+      "image": "products/oud.jpg",
+      "created_at": "2025-12-09T15:25:00Z"
+
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 2,
+    "fields": {
+      "name": "Ruby Radiance Ring",
+      "category": "Jewelry",
+      "description": "A hand-cut ruby set in gold, designed to captivate with fiery elegance.",
+      "price": "32000.00",
+      "image": "products/ruby.jpg",
+      "created_at": "2025-12-09T15:25:00Z"
+
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 3,
+    "fields": {
+      "name": "Verset Parfum Sofia",
+      "category": "Perfume",
+      "description": "Blackcurrant and May rose meet amber and musk in this charismatic fragrance.",
+      "price": "65000.00",
+      "image": "products/sofia.jpg",
+      "created_at": "2025-12-09T15:25:00Z"
+
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 4,
+    "fields": {
+      "name": "Emerald Muse Earrings",
+      "category": "Jewelry",
+      "description": "Vivid emerald stones in a sleek silhouette — refined luxury and individuality.",
+      "price": "27000.00",
+      "image": "products/emerald.jpg",
+      "created_at": "2025-12-09T15:25:00Z"
+
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 5,
+    "fields": {
+      "name": "Chanel Chance Eau Tendre",
+      "category": "Perfume",
+      "description": "A luminous floral-fruity fragrance blending grapefruit, quince, jasmine, and white musk.",
+      "price": "99000.00",
+      "image": "products/chance.jpg",
+      "created_at": "2025-12-09T15:25:00Z"
+
+    }
+  }
+]
