@@ -224,10 +224,7 @@ logger = logging.getLogger(__name__)
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def forgot_password(request):
-    """
-    Send password reset email to user
-    Request body: {"email": "user@example.com"}
-    """
+    """Send password reset email to user"""
     email = request.data.get('email', '').strip()
     
     if not email:
@@ -239,7 +236,6 @@ def forgot_password(request):
     try:
         user = User.objects.get(email__iexact=email, is_active=True)
     except User.DoesNotExist:
-        # Don't reveal if user exists for security
         return Response({
             'message': 'If an account exists with this email, you will receive password reset instructions.'
         })
@@ -248,8 +244,8 @@ def forgot_password(request):
     token = default_token_generator.make_token(user)
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     
-    # Create reset link
-    reset_link = f"{settings.FRONTEND_URL}/{settings.FRONTEND_RESET_PASSWORD_PATH}/{uid}/{token}"
+    # ✅ FIX: Create reset link with correct format
+    reset_link = f"{settings.FRONTEND_URL.rstrip('/')}/resetPassword/{uid}/{token}"
 
 
     

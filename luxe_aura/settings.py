@@ -206,6 +206,5 @@ EMAIL_HOST_PASSWORD = 'hdohvuevwtjwnhrr'   # Gmail App Password (not regular pas
 DEFAULT_FROM_EMAIL = 'Luxe Aura <victoriaaugustineumoh@gmail.com>'
 
 
-FRONTEND_URL = 'http://localhost:5173/'
-FRONTEND_RESET_PASSWORD_PATH = "resetPassword"
+FRONTEND_URL = 'http://localhost:5173' 
 
