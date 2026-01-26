@@ -13,4 +13,5 @@ urlpatterns = [
     path('cart/<int:pk>/update-quantity/', views.update_cart_item, name='cart-update'),
     path('cart/<int:pk>/', views.delete_cart_item, name='cart-delete'),
     path('cart/clear/', views.clear_cart, name='cart-clear'),
+    path('cart/products/search/', views.ProductViewSet.as_view({'get': 'search_products'}), name='product-search'),
 ]

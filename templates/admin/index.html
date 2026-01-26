@@ -1,0 +1,22 @@
+{% extends "admin/index.html" %}
+{% load static %}
+
+{% block content %}
+<!-- Analytics Dashboard Link -->
+<div style="margin-bottom: 30px; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h2 style="color: white; margin: 0 0 10px 0; font-size: 24px;">📊 Business Analytics Dashboard</h2>
+            <p style="color: rgba(255,255,255,0.9); margin: 0; font-size: 14px;">
+                View comprehensive insights about sales, customers, and inventory performance
+            </p>
+        </div>
+        <a href="{% url 'admin:orders_analytics' %}" 
+           style="background: white; color: #667eea; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: all 0.3s; white-space: nowrap;">
+            View Dashboard →
+        </a>
+    </div>
+</div>
+
+{{ block.super }}
+{% endblock %}

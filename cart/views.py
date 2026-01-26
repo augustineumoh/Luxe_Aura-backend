@@ -13,162 +13,132 @@ from .serializer import (
     StockHistorySerializer, StockAdjustmentSerializer,
     CartItemSerializer
 )
+from rest_framework import viewsets, permissions, filters
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from django_filters.rest_framework import DjangoFilterBackend
+from django.db.models import Q
 
 User = get_user_model()
 
 
 class ProductViewSet(viewsets.ModelViewSet):
     """
-    Complete CRUD operations for products with inventory management
+    Enhanced Product ViewSet with search functionality
     """
     queryset = Product.objects.all()
+    serializer_class = ProductSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    
+    # Enable filtering by category and status
     filterset_fields = ['category', 'status']
-    search_fields = ['name', 'description', 'sku']
-    ordering_fields = ['name', 'price', 'stock', 'created_at']
+    
+    # Enable search on these fields
+    search_fields = ['name', 'description', 'category', 'sku']
+    
+    # Enable ordering
+    ordering_fields = ['name', 'price', 'created_at']
     ordering = ['-created_at']
-    
-    def get_serializer_class(self):
-        if self.action in ['create', 'update', 'partial_update']:
-            return ProductCreateUpdateSerializer
-        return ProductSerializer
-    
+
     def get_permissions(self):
+        """Allow anyone to list/retrieve, only admins to create/update/delete"""
+        if self.action in ['create', 'update', 'partial_update', 'destroy']:
+            return [permissions.IsAdminUser()]
+        return [permissions.AllowAny()]
+    
+    def get_queryset(self):
         """
-        Allow anyone to list/retrieve products
-        Only admins can create/update/delete
+        Optionally restricts the returned products by filtering against
+        a `search` query parameter in the URL.
         """
-        if self.action in ['list', 'retrieve']:
-            return [AllowAny()]
-        return [IsAdminUser()]
-    
-    def perform_create(self, serializer):
-        """Track who created the product"""
-        serializer.save(created_by=self.request.user)
-    
-    def perform_update(self, serializer):
-        """Track stock changes when updating"""
-        instance = self.get_object()
-        old_stock = instance.stock
-        new_instance = serializer.save()
+        queryset = Product.objects.filter(status='active').order_by('-created_at')
         
-        if old_stock != new_instance.stock:
-            # Create stock history entry
-            StockHistory.objects.create(
-                product=new_instance,
-                action='adjustment',
-                quantity=abs(new_instance.stock - old_stock),
-                previous_stock=old_stock,
-                new_stock=new_instance.stock,
-                notes=f"Stock updated from {old_stock} to {new_instance.stock}",
-                created_by=self.request.user
-            )
+        # Get search query from URL parameter
+        search_query = self.request.query_params.get('search', None)
+        
+        if search_query:
+            # Search across multiple fields
+            queryset = queryset.filter(
+                Q(name__icontains=search_query) |
+                Q(description__icontains=search_query) |
+                Q(category__icontains=search_query) |
+                Q(sku__icontains=search_query)
+            ).distinct()
+        
+        # Filter by category if provided
+        category = self.request.query_params.get('category', None)
+        if category:
+            queryset = queryset.filter(category=category)
+        
+        # Filter by price range if provided
+        min_price = self.request.query_params.get('min_price', None)
+        max_price = self.request.query_params.get('max_price', None)
+        
+        if min_price:
+            queryset = queryset.filter(price__gte=min_price)
+        if max_price:
+            queryset = queryset.filter(price__lte=max_price)
+        
+        return queryset
     
-    @action(detail=False, methods=['get'], permission_classes=[IsAdminUser])
-    def low_stock_alerts(self, request):
-        """Get all products with low stock"""
-        low_stock_products = self.queryset.filter(
-            stock__lte=models.F('low_stock_threshold'),
+    @action(detail=False, methods=['get'], url_path='search')
+    def search_products(self, request):
+        """
+        Custom search endpoint with enhanced features
+        URL: /api/cart/products/search/?q=searchterm
+        """
+        query = request.query_params.get('q', '').strip()
+        
+        if not query:
+            return Response({
+                'results': [],
+                'count': 0,
+                'message': 'No search query provided'
+            })
+        
+        # Minimum 2 characters for search
+        if len(query) < 2:
+            return Response({
+                'results': [],
+                'count': 0,
+                'message': 'Search query must be at least 2 characters'
+            })
+        
+        # Search across multiple fields
+        products = Product.objects.filter(
+            Q(name__icontains=query) |
+            Q(description__icontains=query) |
+            Q(category__icontains=query) |
+            Q(sku__icontains=query),
             status='active'
-        )
-        serializer = self.get_serializer(low_stock_products, many=True)
+        ).distinct()[:20]  # Limit to 20 results
+        
+        serializer = self.get_serializer(products, many=True)
+        
         return Response({
-            'count': low_stock_products.count(),
-            'products': serializer.data
+            'results': serializer.data,
+            'count': products.count(),
+            'query': query
         })
     
-    @action(detail=False, methods=['get'], permission_classes=[IsAdminUser])
-    def out_of_stock(self, request):
-        """Get all out of stock products"""
-        out_of_stock_products = self.queryset.filter(stock=0, status='active')
-        serializer = self.get_serializer(out_of_stock_products, many=True)
-        return Response({
-            'count': out_of_stock_products.count(),
-            'products': serializer.data
-        })
-    
-    @action(detail=True, methods=['post'], permission_classes=[IsAdminUser])
-    def adjust_stock(self, request, pk=None):
-        """Adjust product stock with history tracking"""
-        product = self.get_object()
-        serializer = StockAdjustmentSerializer(data=request.data)
+    @action(detail=False, methods=['get'], url_path='autocomplete')
+    def autocomplete(self, request):
+        """
+        Autocomplete endpoint for search suggestions
+        URL: /api/cart/products/autocomplete/?q=searchterm
+        """
+        query = request.query_params.get('q', '').strip()
         
-        if serializer.is_valid():
-            action_type = serializer.validated_data['action']
-            quantity = serializer.validated_data['quantity']
-            notes = serializer.validated_data.get('notes', '')
-            
-            previous_stock = product.stock
-            
-            if action_type == 'add':
-                product.stock += quantity
-            elif action_type == 'remove':
-                if product.stock < quantity:
-                    return Response(
-                        {'error': 'Insufficient stock'},
-                        status=status.HTTP_400_BAD_REQUEST
-                    )
-                product.stock -= quantity
-            elif action_type == 'adjustment':
-                product.stock = quantity
-            
-            product.save()
-            
-            # Create stock history
-            StockHistory.objects.create(
-                product=product,
-                action=action_type,
-                quantity=quantity,
-                previous_stock=previous_stock,
-                new_stock=product.stock,
-                notes=notes,
-                created_by=request.user
-            )
-            
-            return Response(
-                ProductSerializer(product, context={'request': request}).data,
-                status=status.HTTP_200_OK
-            )
+        if not query or len(query) < 2:
+            return Response([])
         
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
-    @action(detail=True, methods=['get'], permission_classes=[IsAdminUser])
-    def stock_history(self, request, pk=None):
-        """Get stock history for a specific product"""
-        product = self.get_object()
-        history = StockHistory.objects.filter(product=product)
-        serializer = StockHistorySerializer(history, many=True)
-        return Response(serializer.data)
-    
-    @action(detail=False, methods=['get'], permission_classes=[IsAdminUser])
-    def inventory_report(self, request):
-        """Get comprehensive inventory report"""
-        total_products = self.queryset.count()
-        active_products = self.queryset.filter(status='active').count()
-        low_stock_count = self.queryset.filter(
-            stock__lte=models.F('low_stock_threshold'),
+        # Get unique product names that match
+        products = Product.objects.filter(
+            Q(name__icontains=query),
             status='active'
-        ).count()
-        out_of_stock_count = self.queryset.filter(stock=0, status='active').count()
+        ).values('id', 'name', 'category', 'price', 'image')[:10]
         
-        total_inventory_value = sum(
-            float(product.price) * product.stock 
-            for product in self.queryset.filter(status='active')
-        )
-        
-        return Response({
-            'total_products': total_products,
-            'active_products': active_products,
-            'low_stock_alerts': low_stock_count,
-            'out_of_stock': out_of_stock_count,
-            'total_inventory_value': total_inventory_value,
-            'categories': {
-                'perfume': self.queryset.filter(category='perfume', status='active').count(),
-                'jewelry': self.queryset.filter(category='jewelry', status='active').count(),
-            }
-        })
-
-
+        return Response(list(products))
 # ============================================
 # CART VIEWS
 # ============================================

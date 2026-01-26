@@ -68,7 +68,8 @@ ROOT_URLCONF = 'luxe_aura.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'orders' / 'templates',
+                 BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -200,15 +201,7 @@ EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'victoriaaugustineumoh@gmail.com'  # Your Gmail address
-EMAIL_HOST_PASSWORD = 'rudt tjzw hgoo ukda'   # Gmail App Password (not regular password)
+EMAIL_HOST_PASSWORD = 'hdohvuevwtjwnhrr'   # Gmail App Password (not regular password)
 
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+DEFAULT_FROM_EMAIL = 'Luxe Aura <victoriaaugustineumoh@gmail.com>'
 
-# For production, use services like:
-# - SendGrid: EMAIL_HOST = 'smtp.sendgrid.net'
-# - Mailgun: EMAIL_HOST = 'smtp.mailgun.org'
-# - AWS SES: EMAIL_HOST = 'email-smtp.us-east-1.amazonaws.com'
-
-# Store credentials in environment variables:
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')

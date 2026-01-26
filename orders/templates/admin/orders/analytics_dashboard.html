@@ -1,0 +1,386 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block extrastyle %}
+<style>
+    .dashboard-container {
+        padding: 20px;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border-left: 4px solid #3b82f6;
+    }
+    
+    .stat-card.green {
+        border-left-color: #10b981;
+    }
+    
+    .stat-card.purple {
+        border-left-color: #8b5cf6;
+    }
+    
+    .stat-card.orange {
+        border-left-color: #f59e0b;
+    }
+    
+    .stat-card h3 {
+        margin: 0 0 10px 0;
+        font-size: 14px;
+        color: #6b7280;
+        text-transform: uppercase;
+    }
+    
+    .stat-card .value {
+        font-size: 28px;
+        font-weight: bold;
+        color: #111827;
+        margin-bottom: 5px;
+    }
+    
+    .stat-card .subtitle {
+        font-size: 12px;
+        color: #9ca3af;
+    }
+    
+    .section {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .section h2 {
+        margin: 0 0 20px 0;
+        font-size: 18px;
+        color: #111827;
+        border-bottom: 2px solid #e5e7eb;
+        padding-bottom: 10px;
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    table th {
+        text-align: left;
+        padding: 12px;
+        background: #f9fafb;
+        font-weight: 600;
+        color: #374151;
+        border-bottom: 2px solid #e5e7eb;
+    }
+    
+    table td {
+        padding: 12px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    table tr:hover {
+        background: #f9fafb;
+    }
+    
+    .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .badge-success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .badge-warning {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .badge-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .badge-info {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    @media (max-width: 768px) {
+        .grid-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h1>📊 Analytics Dashboard</h1>
+    
+    <!-- Summary Stats -->
+    <div class="stats-grid">
+        <div class="stat-card green">
+            <h3>Today's Revenue</h3>
+            <div class="value">₦{{ today_revenue|floatformat:2 }}</div>
+            <div class="subtitle">{{ today_count }} orders today</div>
+        </div>
+        
+        <div class="stat-card purple">
+            <h3>This Week</h3>
+            <div class="value">₦{{ week_revenue|floatformat:2 }}</div>
+            <div class="subtitle">{{ week_count }} orders this week</div>
+        </div>
+        
+        <div class="stat-card orange">
+            <h3>Last 30 Days</h3>
+            <div class="value">₦{{ month_revenue|floatformat:2 }}</div>
+            <div class="subtitle">{{ month_count }} orders</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Average Order Value</h3>
+            <div class="value">₦{{ avg_order_value|floatformat:2 }}</div>
+            <div class="subtitle">Last 30 days</div>
+        </div>
+    </div>
+    
+    <div class="grid-2">
+        <!-- Top Customers -->
+        <div class="section">
+            <h2>🏆 Top Customers (Last 30 Days)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Orders</th>
+                        <th>Total Spent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for customer in top_customers %}
+                    <tr>
+                        <td>
+                            <strong>{{ customer.user__first_name }} {{ customer.user__last_name }}</strong><br>
+                            <small style="color: #6b7280;">{{ customer.user__email }}</small>
+                        </td>
+                        <td>{{ customer.order_count }}</td>
+                        <td><strong>₦{{ customer.total_spent|floatformat:2 }}</strong></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; color: #9ca3af;">No data available</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Top Products -->
+        <div class="section">
+            <h2>🔥 Top Products (Last 30 Days)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in top_products %}
+                    <tr>
+                        <td>
+                            <strong>{{ product.product__name }}</strong><br>
+                            <small style="color: #6b7280;">{{ product.product__category }}</small>
+                        </td>
+                        <td>{{ product.quantity_sold }} units</td>
+                        <td><strong>₦{{ product.revenue|floatformat:2 }}</strong></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; color: #9ca3af;">No data available</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Inventory Alerts -->
+    <div class="section">
+        <h2>⚠️ Inventory Alerts</h2>
+        <p style="margin-bottom: 15px;">
+            <span class="badge badge-danger">{{ out_of_stock_count }} Out of Stock</span>
+            <span class="badge badge-warning">{{ low_stock_products|length }} Low Stock</span>
+        </p>
+        
+        {% if low_stock_products %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Current Stock</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in low_stock_products %}
+                <tr>
+                    <td><strong>{{ product.name }}</strong></td>
+                    <td>{{ product.category }}</td>
+                    <td>{{ product.stock }} units</td>
+                    <td>
+                        {% if product.stock == 0 %}
+                        <span class="badge badge-danger">Out of Stock</span>
+                        {% else %}
+                        <span class="badge badge-warning">Low Stock</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color: #9ca3af; text-align: center;">All products have healthy stock levels! 🎉</p>
+        {% endif %}
+    </div>
+    
+    <!-- Order Status Distribution -->
+    <div class="grid-2">
+        <div class="section">
+            <h2>📦 Order Status Distribution</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for status in status_distribution %}
+                    <tr>
+                        <td>
+                            {% if status.status == 'pending' %}
+                            <span class="badge badge-warning">Pending</span>
+                            {% elif status.status == 'processing' %}
+                            <span class="badge badge-info">Processing</span>
+                            {% elif status.status == 'shipped' %}
+                            <span class="badge" style="background: #ddd6fe; color: #5b21b6;">Shipped</span>
+                            {% elif status.status == 'delivered' %}
+                            <span class="badge badge-success">Delivered</span>
+                            {% elif status.status == 'cancelled' %}
+                            <span class="badge badge-danger">Cancelled</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ status.count }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="section">
+            <h2>💳 Payment Status Distribution</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payment_distribution %}
+                    <tr>
+                        <td>
+                            {% if payment.payment_status == 'paid' %}
+                            <span class="badge badge-success">Paid</span>
+                            {% elif payment.payment_status == 'pending' %}
+                            <span class="badge badge-warning">Pending</span>
+                            {% elif payment.payment_status == 'failed' %}
+                            <span class="badge badge-danger">Failed</span>
+                            {% elif payment.payment_status == 'refunded' %}
+                            <span class="badge" style="background: #e5e7eb; color: #374151;">Refunded</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ payment.count }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Recent Orders -->
+    <div class="section">
+        <h2>🕒 Recent Orders</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td>
+                        <a href="{% url 'admin:orders_order_change' order.id %}">
+                            <strong>{{ order.order_number }}</strong>
+                        </a>
+                    </td>
+                    <td>{{ order.user.email }}</td>
+                    <td>
+                        {% if order.status == 'pending' %}
+                        <span class="badge badge-warning">Pending</span>
+                        {% elif order.status == 'processing' %}
+                        <span class="badge badge-info">Processing</span>
+                        {% elif order.status == 'delivered' %}
+                        <span class="badge badge-success">Delivered</span>
+                        {% else %}
+                        <span class="badge">{{ order.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if order.payment_status == 'paid' %}
+                        <span class="badge badge-success">Paid</span>
+                        {% else %}
+                        <span class="badge badge-warning">{{ order.get_payment_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>₦{{ order.total|floatformat:2 }}</strong></td>
+                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
