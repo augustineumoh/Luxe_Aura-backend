@@ -290,3 +290,6 @@ def clear_cart(request):
     print(f"Deleted {deleted_count} cart items")
     
     return Response({'message': f'Deleted {deleted_count} items from cart'})
+
+
+

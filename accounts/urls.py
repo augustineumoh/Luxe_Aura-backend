@@ -10,7 +10,10 @@ from .views import (
     ProfileView,
     change_password,
     AddressListCreateView,
-    AddressDetailView
+    AddressDetailView,
+    forgot_password,
+    reset_password,          # ✅ ADD
+    validate_reset_token,
 )
 
 router = DefaultRouter()
@@ -27,7 +30,10 @@ urlpatterns = [
     path('addresses/', AddressListCreateView.as_view(), name='address-list'),
     path('addresses/<int:pk>/', AddressDetailView.as_view(), name='address-detail'),
     path('purchase-history/', purchase_history, name='purchase-history'),
-    
+    path('forgot-password/', forgot_password, name='forgot_password'),
+    path('reset-password/', reset_password, name='reset_password'),
+    path('validate-reset-token/', validate_reset_token, name='validate_reset_token'),
+
     # ✅ ADD THIS LINE - Include router URLs
     path('', include(router.urls)),
 ]

@@ -27,18 +27,24 @@ class UserSerializer(serializers.ModelSerializer):
 
 class UserUpdateSerializer(serializers.ModelSerializer):
     """Serializer for updating user profile"""
+
     class Meta:
         model = User
         fields = (
-            'first_name', 'last_name', 'email', 'phone', 
+            'first_name', 'last_name', 'email', 'phone',
             'profile_picture', 'bio', 'date_of_birth'
         )
-    
-    def validate_email(self, value):
-        user = self.context['request'].user
-        if User.objects.exclude(pk=user.pk).filter(email=value).exists():
-            raise serializers.ValidationError("This email is already in use.")
-        return value
+
+        extra_kwargs = {
+            'first_name': {'required': False},
+            'last_name': {'required': False},
+            'email': {'required': False},
+            'phone': {'required': False},
+            'profile_picture': {'required': False},
+            'bio': {'required': False},
+            'date_of_birth': {'required': False},
+        }
+
 
 
 class ChangePasswordSerializer(serializers.Serializer):

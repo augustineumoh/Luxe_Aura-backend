@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -156,7 +158,7 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticatedOrReadOnly',
     ],
 
-    'DEFAULT_FILTER_BACKENDS': [  # ✅ Add this
+    'DEFAULT_FILTER_BACKENDS': [  
         'django_filters.rest_framework.DjangoFilterBackend',
         'rest_framework.filters.SearchFilter',
         'rest_framework.filters.OrderingFilter',
@@ -177,8 +179,6 @@ PAYSTACK_WEBHOOK_SECRET = 'pk_test_c03e5aab9bca43962519711094a9b270d2db9b63'
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:3000",
-    "http://127.0.0.1:5173",
-    "http://127.0.0.1:3000",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -204,4 +204,8 @@ EMAIL_HOST_USER = 'victoriaaugustineumoh@gmail.com'  # Your Gmail address
 EMAIL_HOST_PASSWORD = 'hdohvuevwtjwnhrr'   # Gmail App Password (not regular password)
 
 DEFAULT_FROM_EMAIL = 'Luxe Aura <victoriaaugustineumoh@gmail.com>'
+
+
+FRONTEND_URL = 'http://localhost:5173/'
+FRONTEND_RESET_PASSWORD_PATH = "resetPassword"
 
