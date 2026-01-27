@@ -35,9 +35,9 @@ FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
 SECRET_KEY = 'django-insecure-ge#z7k284l%dkmdmi%zxie9q@54#0cok9b)s9!34_i!yr+6%53'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["luxe-aura-backend-3.onrender.com"]
 
 
 # Application definition
@@ -140,7 +140,7 @@ USE_I18N = True
 
 USE_TZ = True
 
-
+# postgresql://augustine_db:5Y8dPhBxmW8QWpTF8titzqZTrxE52iAK@dpg-d5s991k9c44c73eq4gk0-a/luxe_db_b1cs
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
