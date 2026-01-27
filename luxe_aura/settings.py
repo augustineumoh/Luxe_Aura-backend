@@ -179,6 +179,7 @@ PAYSTACK_WEBHOOK_SECRET = 'pk_test_c03e5aab9bca43962519711094a9b270d2db9b63'
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:3000",
+    'https://luxe-aura-tau.vercel.app'
 ]
 
 CORS_ALLOW_CREDENTIALS = True
