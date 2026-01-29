@@ -13,15 +13,15 @@ import os
 from pathlib import Path
 
 
-import dj_database_url
+# import dj_database_url
 
-DATABASES = {
-    'default': dj_database_url.config(
-        default=os.environ.get('DATABASE_URL'),
-        conn_max_age=600,
-        ssl_require=False
-    )
-}
+# DATABASES = {
+#     'default': dj_database_url.config(
+#         default=os.environ.get('DATABASE_URL'),
+#         conn_max_age=600,
+#         ssl_require=False
+#     )
+# }
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -35,9 +35,9 @@ FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
 SECRET_KEY = 'django-insecure-ge#z7k284l%dkmdmi%zxie9q@54#0cok9b)s9!34_i!yr+6%53'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
-ALLOWED_HOSTS = ["luxe-aura-backend-3.onrender.com"]
+ALLOWED_HOSTS = ['https://luxe-aura-backend-3.onrender.com']
 
 
 # Application definition
@@ -98,16 +98,16 @@ WSGI_APPLICATION = 'luxe_aura.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.postgresql',
-#         'NAME': 'luxe_db',
-#         'USER':'postgres',
-#         'PASSWORD':'YourNewPassword',
-#         'HOST':'localhost',
-#         'PORT':'',
-#     }
-# }
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'luxe_db',
+        'USER':'postgres',
+        'PASSWORD':'YourNewPassword',
+        'HOST':'localhost',
+        'PORT':'',
+    }
+}
 
 
 # Password validation
